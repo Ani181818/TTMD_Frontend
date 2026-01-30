@@ -1,0 +1,59 @@
+<div class="users-page">
+  <div class="header">
+    <h1>Users</h1>
+    <button class="btn-primary" (click)="openCreate()" [disabled]="loading">Add User</button>
+  </div>
+
+  <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+  <div class="form-card" *ngIf="showForm">
+    <h2>Create User</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>User ID</label>
+        <input [(ngModel)]="formModel.userId" placeholder="User ID" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" [(ngModel)]="formModel.passWord" placeholder="Password" />
+      </div>
+      <div class="form-group">
+        <label>Name</label>
+        <input [(ngModel)]="formModel.userName" placeholder="Full name" />
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select [(ngModel)]="formModel.role">
+          <option value="ADMIN">ADMIN</option>
+          <option value="PM">PM</option>
+          <option value="EMPLOYEE">EMPLOYEE</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" (click)="createUser()" [disabled]="loading">Create</button>
+      <button class="btn-secondary" (click)="cancelCreate()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="table-wrap" *ngIf="!loading && users.length">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User ID</th>
+          <th>Name</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of users">
+          <td>{{ u.userId }}</td>
+          <td>{{ u.name }}</td>
+          <td><span class="badge" [class]="'role-' + u.role.toLowerCase()">{{ u.role }}</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p *ngIf="!loading && !users.length" class="empty">No users found.</p>
+  <p *ngIf="loading" class="loading">Loading...</p>
+</div>

@@ -1,0 +1,59 @@
+<div class="project-tasks-page">
+  <div class="header">
+    <a routerLink="/projects" class="back-link">← Projects</a>
+    <h1>{{ projectName || ('Project: ' + projectId) }}</h1>
+    <button class="btn-primary" (click)="openCreateForm()" [disabled]="loading">Add Task</button>
+  </div>
+
+  <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+  <div class="form-card" *ngIf="showCreateForm">
+    <h2>Create Task</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Title</label>
+        <input [(ngModel)]="formModel.title" placeholder="Task title" />
+      </div>
+      <div class="form-group">
+        <label>Deadline</label>
+        <input type="date" [(ngModel)]="formModel.deadline" />
+      </div>
+      <div class="form-group full">
+        <label>Description</label>
+        <textarea [(ngModel)]="formModel.description" placeholder="Description (optional)" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" (click)="createTask()" [disabled]="loading">Create</button>
+      <button class="btn-secondary" (click)="cancelCreate()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="tasks-list" *ngIf="!loading && tasks.length">
+    <div *ngFor="let t of tasks" class="task-card">
+      <div class="task-main">
+        <h3>{{ t.title }}</h3>
+        <span class="badge status-{{ t.status.toLowerCase() }}">{{ t.status }}</span>
+      </div>
+      <p *ngIf="t.description" class="task-desc">{{ t.description }}</p>
+      <div class="task-meta">
+        <span *ngIf="t.deadline">Due: {{ t.deadline }}</span>
+        <span *ngIf="t.assignedUser">Assigned: {{ t.assignedUser.name }} ({{ t.assignedUser.userId }})</span>
+        <span *ngIf="!t.assignedUser" class="unassigned">Unassigned</span>
+      </div>
+      <div class="task-actions">
+        <div *ngIf="assigningTaskId === t.taskId" class="assign-inline">
+          <select [(ngModel)]="assignUserId">
+            <option value="">Select user</option>
+            <option *ngFor="let u of users" [value]="u.userId">{{ u.name }} ({{ u.role }})</option>
+          </select>
+          <button class="btn-small primary" (click)="assignTask()" [disabled]="!assignUserId || loading">Assign</button>
+          <button class="btn-small" (click)="cancelAssign()">Cancel</button>
+        </div>
+        <button *ngIf="assigningTaskId !== t.taskId" class="btn-small" (click)="openAssign(t)">Assign</button>
+      </div>
+    </div>
+  </div>
+  <p *ngIf="!loading && !tasks.length" class="empty">No tasks in this project. Add one above.</p>
+  <p *ngIf="loading" class="loading">Loading...</p>
+</div>

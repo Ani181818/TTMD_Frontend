@@ -8,8 +8,9 @@ import com.team7.TTMD.entity.Task;
 
 public interface TaskService {
 	Task createTask(TaskCreateDTO dto, String userId);
-	Task assignTask(String taskId, String memberUserId, String managerUserID);
+	Task assignTask(String projectId, String taskId, String memberUserId, String managerUserID);
 	List<Task> getTasksByProject(String projectID);
 	List<Task> getTasksForUser(String userId);
 	Task updateTaskStatus(TaskStatusUpdateDTO dto, String userId);
+	Task updateTask(String taskId, TaskCreateDTO dto, String pmUserId);
 }

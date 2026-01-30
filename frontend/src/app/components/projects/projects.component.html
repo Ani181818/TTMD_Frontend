@@ -1,0 +1,36 @@
+<div class="projects-page">
+  <div class="header">
+    <h1>Projects</h1>
+    <button *ngIf="authService.isAdmin()" class="btn-primary" (click)="openCreate()" [disabled]="loading">Add Project</button>
+  </div>
+
+  <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+  <div class="form-card" *ngIf="showForm">
+    <h2>Create Project</h2>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Project Name</label>
+        <input [(ngModel)]="formModel.projectName" placeholder="Project name" />
+      </div>
+      <div class="form-group full">
+        <label>Description</label>
+        <textarea [(ngModel)]="formModel.projectDescription" placeholder="Description (optional)" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" (click)="createProject()" [disabled]="loading">Create</button>
+      <button class="btn-secondary" (click)="cancelCreate()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="project-list" *ngIf="!loading && projects.length">
+    <a *ngFor="let p of projects" [routerLink]="['/projects', p.projectId, 'tasks']" class="project-card">
+      <h3>{{ p.projectName }}</h3>
+      <p *ngIf="p.projectDescription">{{ p.projectDescription }}</p>
+      <span class="link-hint">View tasks →</span>
+    </a>
+  </div>
+  <p *ngIf="!loading && !projects.length" class="empty">No projects found.</p>
+  <p *ngIf="loading" class="loading">Loading...</p>
+</div>

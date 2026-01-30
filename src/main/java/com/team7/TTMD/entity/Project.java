@@ -1,5 +1,6 @@
 package com.team7.TTMD.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -18,6 +19,12 @@ import lombok.ToString;
 @Table(name="TTMD_Projects")
 public class Project {
 	@Id
-	private String projectId;
-	private String projectName;
+    @Column(name="projectid", nullable = false)
+    private String projectId;
+
+    @Column(name="projectname", nullable = false)
+    private String projectName;
+
+    @Column(name="project_description") // Ensure this matches your DBeaver exactly
+    private String projectDescription;
 }

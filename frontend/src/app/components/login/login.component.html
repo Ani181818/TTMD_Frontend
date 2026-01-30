@@ -1,0 +1,41 @@
+<div class="login-container">
+  <div class="login-card">
+    <h1>TTMD</h1>
+    <p class="subtitle">Task Management Dashboard</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <div class="form-group">
+        <label for="userId">User ID</label>
+        <input id="userId" type="text" formControlName="userId" placeholder="Enter user ID" />
+        <span class="error" *ngIf="loginForm.get('userId')?.touched && loginForm.get('userId')?.errors?.['required']">
+          User ID is required
+        </span>
+      </div>
+      <div class="form-group">
+        <label for="passWord">Password</label>
+        <input id="passWord" type="password" formControlName="passWord" placeholder="Enter password" />
+        <span class="error" *ngIf="loginForm.get('passWord')?.touched && loginForm.get('passWord')?.errors?.['required']">
+          Password is required
+        </span>
+      </div>
+
+      <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <button type="submit" class="btn-primary" [disabled]="loading">
+        {{ loading ? 'Signing in...' : 'Sign In' }}
+      </button>
+    </form>
+
+    <div class="demo-section">
+      <p class="demo-label">Demo logins (fill form):</p>
+      <div class="demo-buttons">
+        <button type="button" class="btn-demo" (click)="fillDemo('admin')">Admin</button>
+        <button type="button" class="btn-demo" (click)="fillDemo('pm')">PM</button>
+        <button type="button" class="btn-demo" (click)="fillDemo('employee')">Employee</button>
+      </div>
+      <ul class="demo-hints">
+        <li *ngFor="let hint of demoHints">{{ hint }}</li>
+      </ul>
+    </div>
+  </div>
+</div>

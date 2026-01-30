@@ -7,6 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.team7.TTMD.entity.Task;
 
 public interface TaskRepository extends JpaRepository<Task, String>{
-	List<Task> findByProject(String projectId);
-	List<Task> findByAssignedUser(String userId);
+	List<Task> findByProject_ProjectId(String projectId);
+	List<Task> findByAssignedUser_UserId(String userId);
 }

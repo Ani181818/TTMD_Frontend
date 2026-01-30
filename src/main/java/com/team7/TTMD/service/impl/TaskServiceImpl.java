@@ -1,8 +1,7 @@
 package com.team7.TTMD.service.impl;
 
-import java.util.List;
+import java.util.List; 
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.team7.TTMD.dto.TaskCreateDTO;
@@ -15,47 +14,59 @@ import com.team7.TTMD.repository.TaskRepository;
 import com.team7.TTMD.repository.UserRepository;
 import com.team7.TTMD.service.TaskService;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class TaskServiceImpl implements TaskService{
 
-	@Autowired private TaskRepository taskRepository;
-	@Autowired private UserRepository userRepository;
-	@Autowired private ProjectRepository projectRepository;
+	private final TaskRepository taskRepository;
+	private final UserRepository userRepository;
+	private final ProjectRepository projectRepository;
 	
 	@Override
 	public Task createTask(TaskCreateDTO dto, String userId) {
 		validateRole(userId, "PM");
 		
 		Task task = new Task();
+		task.setTaskId(dto.getTaskId());
 		task.setTitle(dto.getTitle());
 		task.setStatus("TODO");
+		task.setDescription(dto.getDescription());
+		task.setDeadline(dto.getDeadline());
 		
 		Project project = projectRepository.findById(dto.getProjectId()).orElseThrow(() -> new RuntimeException("Project Not Found"));
 		task.setProject(project);
 		return taskRepository.save(task);
 	}
-
+	
 	@Override
-	public Task assignTask(String taskId, String userId, String loginUserId) {
-		validateRole(loginUserId, userId);
-		
-		Task task = taskRepository.findById(taskId)
-				.orElseThrow(() -> new RuntimeException("Task not Found"));
-		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new RuntimeException("User not found"));
-		
-		task.setAssignedUser(user);
-		return taskRepository.save(task);
+	public Task assignTask(String projectId, String taskId, String userId, String loginUserId) {
+	    validateRole(loginUserId, "PM");
+	    
+	    Task task = taskRepository.findById(taskId)
+	            .orElseThrow(() -> new RuntimeException("Task not found"));
+
+	    // CHECK: Does this task actually belong to the project in the URL?
+	    if (!task.getProject().getProjectId().equals(projectId)) {
+	        throw new RuntimeException("Mismatch: Task " + taskId + " does not belong to Project " + projectId);
+	    }
+
+	    User user = userRepository.findById(userId)
+	            .orElseThrow(() -> new RuntimeException("User not found"));
+	    
+	    task.setAssignedUser(user);
+	    return taskRepository.save(task);
 	}
 
 	@Override
 	public List<Task> getTasksByProject(String projectId) {
-		return taskRepository.findByProject(projectId);
+		return taskRepository.findByProject_ProjectId(projectId);
 	}
 
 	@Override
 	public List<Task> getTasksForUser(String userId) {
-		return taskRepository.findByAssignedUser(userId);
+		return taskRepository.findByAssignedUser_UserId(userId);
 	}
 
 	@Override
@@ -65,16 +76,44 @@ public class TaskServiceImpl implements TaskService{
 		
 		if (!task.getAssignedUser().getUserId().equals(loginUserId))
 			throw new RuntimeException("Access Denied: You can only update your own tasks.");
-		task.setStatus(dto.getNewStatus());
+		task.setStatus(dto.getStatus());
 		return taskRepository.save(task);
 	}
 	
-	private void validateRole(String userId, String requiredRole) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        if (!requiredRole.equals(user.getRole())) {
-            throw new RuntimeException("Access Denied: Required role is " + requiredRole);
-        }
-    }
+	@Override
+	public Task updateTask(String taskId, TaskCreateDTO dto, String pmUserId) {
+	    // 1. Validation: Is the person an ADMIN or PM?
+	    validateRole(pmUserId, "PM"); 
+
+	    // 2. Find the existing task
+	    Task existingTask = taskRepository.findById(taskId)
+	            .orElseThrow(() -> new RuntimeException("Task not found"));
+
+	    // 3. Update fields from DTO
+	    existingTask.setTitle(dto.getTitle());
+	    existingTask.setDescription(dto.getDescription());
+	    existingTask.setDeadline(dto.getDeadline());
+	    existingTask.setStatus(dto.getStatus());
+	    // Note: Project usually doesn't change, but you could add that logic here.
+
+	    return taskRepository.save(existingTask);
+	}
+	
+	private void validateRole(String userId, String... allowedRoles) {
+	    User user = userRepository.findById(userId)
+	            .orElseThrow(() -> new RuntimeException("User not found"));
+	    
+	    boolean isAllowed = false;
+	    for (String role : allowedRoles) {
+	        if (role.equals(user.getRole())) {
+	            isAllowed = true;
+	            break;
+	        }
+	    }
+
+	    if (!isAllowed) {
+	        throw new RuntimeException("Access Denied: You do not have permission for this action.");
+	    }
+	}
 
 }

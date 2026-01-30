@@ -8,6 +8,7 @@ class TtmdApplicationTests {
 
 	@Test
 	void contextLoads() {
+		// This is empty because it is used to load the test cases
 	}
 
 }

@@ -1,0 +1,27 @@
+<div class="dashboard">
+  <h1>Dashboard</h1>
+  <p class="welcome">Welcome, <strong>{{ authService.getCurrentUser()?.name }}</strong> ({{ authService.getCurrentUser()?.role }})</p>
+
+  <div class="nav-cards">
+    <a *ngIf="authService.isAdmin()" routerLink="/users" class="card">
+      <span class="card-icon">👥</span>
+      <h2>Users</h2>
+      <p>Manage users (Admin only)</p>
+    </a>
+    <a routerLink="/projects" class="card">
+      <span class="card-icon">📁</span>
+      <h2>Projects</h2>
+      <p>View and create projects</p>
+    </a>
+    <a *ngIf="authService.isPM()" routerLink="/projects" class="card" [routerLinkActive]="'active'">
+      <span class="card-icon">📋</span>
+      <h2>Project Tasks</h2>
+      <p>Create tasks and assign from Projects</p>
+    </a>
+    <a *ngIf="authService.isEmployee()" routerLink="/my-tasks" class="card">
+      <span class="card-icon">✓</span>
+      <h2>My Tasks</h2>
+      <p>View and update your assigned tasks</p>
+    </a>
+  </div>
+</div>
